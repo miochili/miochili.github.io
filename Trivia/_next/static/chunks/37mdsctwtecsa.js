@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,14955,e=>{"use strict";let o=()=>{throw Error("err.noResponse")};e.s(["InMemoryQuestionBank",0,o,"NoopPersistence",0,o,"RoomManager",0,o,"createDispatcher",0,o,"makeRoomCode",0,o])}]);
