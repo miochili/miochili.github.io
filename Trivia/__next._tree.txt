@@ -1,4 +1,4 @@
-:HL["/Trivia/_next/static/chunks/2r82_l9n0yak7.css","style"]
+:HL["/Trivia/_next/static/chunks/0v9ehwpn0btc0.css","style"]
 :HC["/",""]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"nak2hq_vW2T-8EJiN7SG5","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"YSh2pmpSuMyIdts19BZP3","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
