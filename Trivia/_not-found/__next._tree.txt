@@ -1,4 +1,4 @@
 :HL["/Trivia/_next/static/chunks/0js3bo_h0xj4c.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"L-EDsTa_e8l5OYAkIu8vF","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"_M_hZ1vEt3GG8Rgw9LRql","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
