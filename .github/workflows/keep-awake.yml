@@ -1,0 +1,16 @@
+# Keeps the free Trivia Quest game server on Render awake, so nobody has to wait
+# a minute for it to start and no game is cut off by it going to sleep.
+# (Render's free plan includes enough hours to run one server all month.)
+name: Keep game server awake
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping
+        run: curl -fsS --retry 3 --retry-delay 20 --max-time 90 https://trivia-quest-zci8.onrender.com/healthz
