@@ -1,4 +1,4 @@
-:HL["/Trivia/_next/static/chunks/3dk8y2jomurgz.css","style"]
+:HL["/Trivia/_next/static/chunks/051wmwyugomz7.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"gL6kcRGbgDYbxVJX-M_Qb","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"1jYaxj5hngs_E2Ep3wRTQ","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
