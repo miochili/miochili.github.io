@@ -670,21 +670,21 @@ async function callLLM(eng,system,messages,opts){opts=opts||{};
       if(j.stop_reason==='pause_turn'){msgs.push({role:'assistant',content:j.content});continue}
       return {text:(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''),sources}}
     throw new Error('Too many steps')}
-  if(eng==='gemini'){const key=KEY('gkey'),um=lsGet('sils-gmodel','')||'gemini-flash-latest';const web=!opts.json&&opts.web!==false;
-    const tries=web?[['gemini-2.5-flash',1],['gemini-2.5-flash-lite',1],[um,1],[um,0],['gemini-2.5-flash',0]]:[[um,0],['gemini-2.5-flash',0],['gemini-2.5-flash-lite',0]];let last='',seen=new Set();
+  if(eng==='gemini'){const key=KEY('gkey'),um=lsGet('sils-gmodel','')||'gemini-flash-latest';const noS=+lsGet('sils-gnosearch','0')>Date.now()-6*3600e3;const web=!opts.json&&opts.web!==false&&!noS;
+    const plain=[um,'gemini-3.5-flash-lite','gemini-flash-lite-latest','gemini-3.5-flash','gemini-flash-latest','gemini-2.5-flash'].map(m=>[m,0]);const tries=web?[[um,1],['gemini-2.5-flash',1],...plain]:plain;let last='',seen=new Set();
     for(const [m,g] of tries){if(seen.has(m+g))continue;seen.add(m+g);const body={systemInstruction:{parts:[{text:system+(web&&!g?'\n(Web search is unavailable right now: answer from the app database and your knowledge, and say what to double-check.)':'')}]},contents:messages.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content}]})),generationConfig:{temperature:opts.json?0.7:0.9}};
       if(opts.json)body.generationConfig.responseMimeType='application/json';if(g)body.tools=[{google_search:{}}];
       let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(x){last=String(x);continue}
       if(r.ok){const j=await r.json();const c=j.candidates&&j.candidates[0];const text=c&&c.content&&c.content.parts?c.content.parts.map(p=>p.text||'').join(''):'';if(!text){last='empty answer';continue}const sources=((c&&c.groundingMetadata&&c.groundingMetadata.groundingChunks)||[]).map(g=>g.web).filter(w=>w&&w.uri).map(w=>({url:w.uri,title:w.title||w.uri}));return {text,sources}}
-      last=r.status+' '+(await r.text()).slice(0,300);if(/API_KEY_INVALID|API key not valid|PERMISSION_DENIED/.test(last)||r.status===401||r.status===403)throw new Error('auth')}
-    throw new Error(/429|RESOURCE_EXHAUSTED/.test(last)?'Gemini daily free limit reached — try again later':'Gemini '+last.slice(0,140))}
+      last=r.status+' '+(await r.text()).slice(0,300);if(g&&r.status===429)lsSet('sils-gnosearch',String(Date.now()));if(/API_KEY_INVALID|API key not valid|PERMISSION_DENIED/.test(last)||r.status===401||r.status===403)throw new Error('auth')}
+    throw new Error(/429|RESOURCE_EXHAUSTED/.test(last)?'Gemini daily free limit reached — try again later':/503|UNAVAILABLE/.test(last)?'Gemini is busy right now — try again in a minute':'Gemini '+last.slice(0,140))}
   throw new Error('no engine')}
 
 /* ============ AI chat ============ */
 let CHAT=[];try{CHAT=JSON.parse(lsGet('sils-chat','[]'))}catch(e){CHAT=[]}let chatBusy=false;
 const saveChat=()=>lsSet('sils-chat',JSON.stringify(CHAT.slice(-40)));
 function renderEngines(){const sel=$('#chEng');if(!sel)return;const cur_=sel.value||bestEngine();sel.innerHTML=engines().map(([v,l])=>`<option value="${v}">${l}</option>`).join('');sel.value=engines().some(e=>e[0]===cur_)?cur_:bestEngine();
-  const e=sel.value;$('#chNote').textContent=e==='offline'?'Offline helper: searches the app and builds plans — for a real AI chat add a key in Info (or use the Claude version).':e==='opus'?'Claude Opus 5.5 · searches the app’s 1,600 places (no live web here).':e==='opusk'?(engineReady(e)?'Claude Opus 5.5 · app places + live web search (uses your Anthropic key).':'Add your Anthropic key in Info.'):(engineReady(e)?'Gemini · app places + live Google Search.':'Add your Gemini key in Info.')}
+  const e=sel.value;$('#chNote').textContent=e==='offline'?'Offline helper: searches the app and builds plans — for a real AI chat add a key in Info (or use the Claude version).':e==='opus'?'Claude Opus 5.5 · searches the app’s 1,600 places (no live web here).':e==='opusk'?(engineReady(e)?'Claude Opus 5.5 · app places + live web search (uses your Anthropic key).':'Add your Anthropic key in Info.'):(engineReady(e)?(+lsGet('sils-gnosearch','0')>Date.now()-6*3600e3?'Gemini · knows all app places (Google Search needs billing switched on in Google AI Studio).':'Gemini · app places + Google Search when your plan allows it.'):'Add your Gemini key in Info.')}
 function mdLite(s){let h=esc(s);h=h.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|\s)\*(?!\s)(.+?)\*(?=\s|$)/g,'$1<i>$2</i>');
   h=h.replace(/\[\[([a-z0-9-]+)\]\]/g,(m,id)=>{const x=byId(id);if(!x)return '';return `<button class="pchip" data-act="open" data-id="${esc(x.i)}" style="--c:${ccol(x.c)}">${thumb(x)}${esc(x.n)}</button>`});
   h=h.replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
@@ -942,7 +942,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h.st
 function joinFromHash(){const h=location.hash.slice(1);if(!h.startsWith('join='))return false;const m=h.slice(5).match(/^([A-Za-z0-9]+)\.([A-Za-z0-9_]+)$/);if(m&&canNet){ROOM={g:m[1],k:m[2]};lsSet('sils-room2',JSON.stringify(ROOM));etag='';toast('Connected to your shared planner ♥');pull()}history.replaceState(null,'',location.pathname+'#plan');setView('plan');return true}
 function startLocal(){if(mode!=='wait')return;mode='local';loadLocal();if(!V('trips').length&&!ROOM){S.trips[DEF.id]={...DEF,_ts:1};saveLocal()}render();if(ROOM)pull().then(()=>{if(!V('trips').length){S.trips[DEF.id]={...DEF,_ts:1};render()}});else setSync('','On this phone')}
 function startDb(d){db=d;mode='db';S={trips:{},days:{},likes:{},custom:{},pack:{},money:{}};setSync('ok','Shared');render();for(const c of COLS){try{db.collection(c).onSnapshot(snap=>{const o={};for(const x of snap.docs){const v=x.data();if(v&&v.id)o[v.id]=v}S[c]=o;render()},()=>toast('Sync problem — reload the page'))}catch(e){}}}
-const DV='10';async function getJSON(name,glob){if(window[glob])return window[glob];const r=await fetch(name+'?v='+DV,{cache:'no-cache'});if(!r.ok)throw new Error(name);return r.json()}
+const DV='11';async function getJSON(name,glob){if(window[glob])return window[glob];const r=await fetch(name+'?v='+DV,{cache:'no-cache'});if(!r.ok)throw new Error(name);return r.json()}
 async function boot(){renderNav();try{
   $('#loadTxt').textContent='Loading 1,600+ places…';const d=await getJSON('data.json','__DATA');DATA=d.items;REG=d.regions;PLANS=d.plans||[];
   for(const x of DATA){BYID[x.i]=x;if(!BYNAME[x.n])BYNAME[x.n]=x}
