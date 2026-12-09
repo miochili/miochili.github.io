@@ -306,11 +306,11 @@ table{border-collapse:collapse;width:100%;font-size:15px}td{padding:6px 4px;bord
       <div class="kc"><h3>Typical weather by month</h3><p class="small">Long-term averages for the Girona area, not a forecast. Real forecast: <a href="https://www.meteo.cat/">meteo.cat</a>.</p><div class="scroll"><table><thead><tr><td>Month</td><td>Day °C</td><td>Night °C</td><td>Sea °C</td></tr></thead><tbody id="climT"></tbody></table></div></div>
       <div class="kc"><h3>Catalan for the family</h3><table><tbody><tr><td>Bon any!</td><td>Happy new year!</td></tr><tr><td>Encantat de conèixer-te</td><td>Nice to meet you</td></tr><tr><td>Bon dia / Bona nit</td><td>Good morning / night</td></tr><tr><td>Com estàs?</td><td>How are you?</td></tr><tr><td>Moltes gràcies</td><td>Thank you very much</td></tr><tr><td>Que bo!</td><td>So tasty!</td></tr><tr><td>Bon profit!</td><td>Enjoy your meal</td></tr><tr><td>Salut!</td><td>Cheers!</td></tr><tr><td>Tieta / tiet</td><td>Aunt / uncle</td></tr><tr><td>Cosí / cosina</td><td>Cousin (m / f)</td></tr><tr><td>Fins aviat!</td><td>See you soon!</td></tr><tr><td>T'estimo</td><td>I love you</td></tr></tbody></table></div>
       <div class="kc"><h3>New Year &amp; Reis</h3><ul><li><b>31 Dec:</b> 12 grapes, one per bell stroke at midnight, then cava.</li><li><b>1 Jan:</b> slow morning, big family lunch; brave people swim in the sea (Sant Feliu de Guíxols at 13:00).</li><li><b>5 Jan:</b> the Three Kings parade in the evening.</li><li><b>6 Jan:</b> presents and the tortell de Reis — find the bean and you pay next year!</li></ul></div>
-      <div class="kc"><h3>AI settings</h3><p class="small">The <b>Ask AI</b> chat and the planner can use: <b>Claude Opus 5.5</b> (built in on the Claude version — no key), <b>Claude Opus 5.5 + web search</b> on this website with your own Anthropic API key, or <b>Gemini + Google Search</b> with your Gemini key. Keys are stored only on this device, never in the website code.</p>
+      <div class="kc"><h3>AI settings</h3><p class="small">The <b>Ask AI</b> chat and the planner can use: <b>Claude Opus 5.5</b> (built in on the Claude version — no key), <b>Claude Opus 5.5 + web search</b> on this website with your own Anthropic API key, or <b>Gemini + Google Search</b> with your Gemini key. Keys are never in the website code: they stay on your phone and, if you tick the box, travel privately to Victòria through your shared sync.</p>
 <label style="font-size:14px;font-weight:700;display:grid;gap:4px">Anthropic API key (for Claude Opus 5.5)<input id="aKey" type="password" autocomplete="off" placeholder="sk-ant-… (stays on this phone)"></label>
 <label style="font-size:14px;font-weight:700;display:grid;gap:4px;margin-top:8px">Gemini API key (for Google Search)<input id="gKey" type="password" autocomplete="off" placeholder="Paste key (stays on this phone)"></label>
 <label style="font-size:14px;font-weight:700;display:grid;gap:4px;margin-top:8px">Gemini model<input id="gModel" placeholder="gemini-flash-latest"></label>
-<div class="drow" style="margin-top:8px"><button class="btn s p" data-act="gsave">Save keys</button><button class="btn s" data-act="gclear">Remove keys</button></div><p class="small" id="keyState"></p></div>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:10px"><input type="checkbox" id="kShare" checked style="width:20px;height:20px;min-height:0;flex:none;margin-top:2px"><span>Also put the key on Victòria's phone automatically (sent through our private sharing, never in the website code)</span></label><div class="drow" style="margin-top:8px"><button class="btn s p" data-act="gsave">Save keys</button><button class="btn s" data-act="gclear">Remove keys</button></div><p class="small" id="keyState"></p></div>
       <div class="kc"><h3>Backup</h3><p>Copy a code with all plans, hearts, visits, packing and budget — paste it into another copy of the app.</p><div class="drow"><button class="btn" data-act="export">Copy backup code</button><button class="btn" data-act="import">Paste a code</button></div></div>
       <div class="kc"><h3>About the places &amp; prices</h3><p>About 1,070 hand-picked places, activities, restaurants, events and date ideas, plus every other village in the region. Drive times and prices are estimates — check opening times before a long drive. Photos and descriptions come from Wikipedia / Wikimedia Commons when available.</p><p class="small">Map: municipal boundaries of Catalonia (ICGC open data) and Natural Earth.</p></div>
     </div>
@@ -415,7 +415,7 @@ function sunTimes(date){const d=pd(date),r=Math.PI/180,lat=SILS[0],lng=SILS[1];c
 
 /* ============ state ============ */
 let DATA=[],REG=[],PLANS=[],BYID={},BYNAME={},GEO=null;
-let S={trips:{},days:{},likes:{},custom:{},pack:{},money:{}};const COLS=Object.keys(S);
+let S={trips:{},days:{},likes:{},custom:{},pack:{},money:{},cfg:{}};const COLS=Object.keys(S);
 let db=null,mode='wait',ME=lsGet('sils-me',null),CUR=lsGet('sils-trip',null),pendingPlan=false,view='plan',shown=40,map=null,mk=null,lastL=[],routeLayer=null;
 const F={q:'',cats:new Set(),coll:'',region:'',max:150,date:'',tags:new Set(),price:new Set(),pick:false,both:false,notdone:false,season:false,small:false,bounds:null,sort:'rec',near:null};
 const G=(c,id)=>{const v=S[c][id];return v&&!v._del?v:null};
@@ -619,10 +619,11 @@ function applyAI(d){const t=cur();if(!t)return;const day=dd(t.id,d.date);const i
 
 
 /* ============ LLM engines (Claude Opus 5.5 / Claude API + web / Gemini + Google) ============ */
-function engines(){const o=[];if(sampleFn)o.push(['opus','Claude Opus 5.5']);if(canNet){o.push(['opusk',lsGet('sils-akey','')?'Claude Opus 5.5 + web search':'Claude Opus 5.5 + web (add key in Info)']);o.push(['gemini',lsGet('sils-gkey','')?'Gemini + Google Search':'Gemini + Google Search (add key in Info)'])}o.push(['offline','Offline helper (no AI)']);return o}
-function engineReady(e){return e==='opus'?!!sampleFn:e==='opusk'?!!lsGet('sils-akey',''):e==='gemini'?!!lsGet('sils-gkey',''):true}
-function bestEngine(){const pref=lsGet('sils-eng','');const ok=engines().map(e=>e[0]).filter(engineReady);return ok.includes(pref)?pref:ok[0]||'offline'}
-function renderKeys(){const k=$('#keyState');if(!k)return;k.textContent=[lsGet('sils-akey','')?'Anthropic key saved':'',lsGet('sils-gkey','')?'Gemini key saved':''].filter(Boolean).join(' · ')||'No keys saved on this device.'}
+const KEY=n=>lsGet('sils-'+n,'')||(mode!=='db'&&S.cfg&&G('cfg','ai')&&G('cfg','ai')[n])||'';
+function engines(){const o=[];if(sampleFn)o.push(['opus','Claude Opus 5.5']);if(canNet){o.push(['opusk',KEY('akey')?'Claude Opus 5.5 + web search':'Claude Opus 5.5 + web (add key in Info)']);o.push(['gemini',KEY('gkey')?'Gemini + Google Search':'Gemini + Google Search (add key in Info)'])}o.push(['offline','Offline helper (no AI)']);return o}
+function engineReady(e){return e==='opus'?!!sampleFn:e==='opusk'?!!KEY('akey'):e==='gemini'?!!KEY('gkey'):true}
+function bestEngine(){const ok=engines().map(e=>e[0]).filter(engineReady);return ok.includes('gemini')?'gemini':ok[0]||'offline'}
+function renderKeys(){const k=$('#keyState');if(!k)return;const sh=G('cfg','ai');k.textContent=([KEY('akey')?'Anthropic key saved':'',KEY('gkey')?'Gemini key saved':''].filter(Boolean).join(' · ')||'No keys saved on this device.')+(sh&&(sh.gkey||sh.akey)?' — shared privately with Victòria'+(ROOM?'':' (once sharing is on)')+'.':'')}
 function toolSearch(inp){inp=inp||{};const t=cur(),q=String(inp.query||'').toLowerCase(),toks=q.split(/[^a-zà-ÿ0-9']+/i).filter(w=>w.length>2);const lim=Math.min(25,+inp.limit||12);
   let L=all().filter(x=>x.c!=='own'&&(!inp.category||x.c===inp.category)&&(!inp.max_minutes||x.m==null||x.m<=+inp.max_minutes)&&(!inp.date||okOn(x,inp.date)));
   L=L.map(x=>{const hay=(x.n+' '+(x.tw||'')+' '+x.d+' '+(CATS[x.c]||[''])[0]+' '+x.t.map(g=>TAGS[g]||g).join(' ')).toLowerCase();let s=0;for(const w of toks){if(x.n.toLowerCase().includes(w))s+=3;else if((x.tw||'').toLowerCase().includes(w))s+=2;else if(hay.includes(w))s+=1}return [x,s+(toks.length?0:1)+score(x,t)*0.15-(x.au?2:0)]}).filter(a=>!toks.length||a[1]>0.5).sort((a,b)=>b[1]-a[1]).slice(0,lim).map(a=>a[0]);
@@ -658,7 +659,7 @@ async function callLLM(eng,system,messages,opts){opts=opts||{};
     const tools=opts.tools?TOOLDEFS.map(d=>({name:d.name,description:d.description,inputSchema:d.schema,execute:async inp=>d.run(inp)})):undefined;
     const go=o=>sampleFn(msgs,Object.assign({cache:false,tools,onText:opts.onText?(e=>opts.onText(e.text)):undefined},o));
     let r;try{r=await go({model:'claude-opus-5-5',modelTier:'complex',effort:'high'})}catch(e){if(e&&e.code==='not_granted')throw e;r=await go({modelTier:'complex'})}return {text:r.text||'',sources:[]}}
-  if(eng==='opusk'){const key=lsGet('sils-akey','');const H={'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};
+  if(eng==='opusk'){const key=KEY('akey');const H={'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};
     let msgs=messages.map(m=>({role:m.role,content:m.content}));const sources=[];let ws='web_search_20260318';
     const tools=[...(opts.tools?TOOLDEFS.map(d=>({name:d.name,description:d.description,input_schema:d.schema})):[]),...(opts.web!==false?[{type:ws,name:'web_search',max_uses:5}]:[])];
     for(let step=0;step<8;step++){let r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:H,body:JSON.stringify({model:'claude-opus-5-5',max_tokens:opts.json?6000:3000,system,messages:msgs,tools:tools.length?tools:undefined})});
@@ -669,7 +670,7 @@ async function callLLM(eng,system,messages,opts){opts=opts||{};
       if(j.stop_reason==='pause_turn'){msgs.push({role:'assistant',content:j.content});continue}
       return {text:(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''),sources}}
     throw new Error('Too many steps')}
-  if(eng==='gemini'){const key=lsGet('sils-gkey',''),um=lsGet('sils-gmodel','')||'gemini-flash-latest';const web=!opts.json&&opts.web!==false;
+  if(eng==='gemini'){const key=KEY('gkey'),um=lsGet('sils-gmodel','')||'gemini-flash-latest';const web=!opts.json&&opts.web!==false;
     const tries=web?[['gemini-2.5-flash',1],['gemini-2.5-flash-lite',1],[um,1],[um,0],['gemini-2.5-flash',0]]:[[um,0],['gemini-2.5-flash',0],['gemini-2.5-flash-lite',0]];let last='',seen=new Set();
     for(const [m,g] of tries){if(seen.has(m+g))continue;seen.add(m+g);const body={systemInstruction:{parts:[{text:system+(web&&!g?'\n(Web search is unavailable right now: answer from the app database and your knowledge, and say what to double-check.)':'')}]},contents:messages.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content}]})),generationConfig:{temperature:opts.json?0.7:0.9}};
       if(opts.json)body.generationConfig.responseMimeType='application/json';if(g)body.tools=[{google_search:{}}];
@@ -914,8 +915,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='pkdel')del('pack',id);
   else if(a==='madd'){const what=$('#mWhat').value.trim(),amt=parseFloat($('#mAmt').value);if(!what||!(amt>0)){toast('Add what and how much');return}const mid='m'+uid();put('money',mid,{id:mid,what,amt:Math.round(amt*100)/100,who:$('#mWho').value,cat:$('#mCat').value,date:today(),ts:Date.now()});$('#mWhat').value='';$('#mAmt').value=''}
   else if(a==='mdel'){if(b.dataset.sure)del('money',id);else{b.dataset.sure='1';b.textContent='?'}}
-  else if(a==='gsave'){const gk=$('#gKey').value.trim(),ak=$('#aKey').value.trim();if(gk)lsSet('sils-gkey',gk);if(ak)lsSet('sils-akey',ak);lsSet('sils-gmodel',$('#gModel').value.trim());$('#gKey').value='';$('#aKey').value='';toast('Saved on this device');renderAI();renderKeys();renderEngines()}
-  else if(a==='gclear'){try{localStorage.removeItem('sils-gkey');localStorage.removeItem('sils-akey')}catch(x){}toast('Keys removed');renderAI();renderKeys();renderEngines()}
+  else if(a==='gsave'){const gk=$('#gKey').value.trim(),ak=$('#aKey').value.trim();if(gk)lsSet('sils-gkey',gk);if(ak)lsSet('sils-akey',ak);if(mode!=='db'&&$('#kShare').checked&&(gk||ak)){const o=G('cfg','ai')||{};put('cfg','ai',{id:'ai',gkey:gk||o.gkey||'',akey:ak||o.akey||''})}lsSet('sils-gmodel',$('#gModel').value.trim());$('#gKey').value='';$('#aKey').value='';toast('Saved on this device');renderAI();renderKeys();renderEngines()}
+  else if(a==='gclear'){try{localStorage.removeItem('sils-gkey');localStorage.removeItem('sils-akey')}catch(x){}if(G('cfg','ai'))del('cfg','ai');toast('Keys removed');renderAI();renderKeys();renderEngines()}
   else if(a==='mkroom'){const tk=($('#ghTok').value||'').trim();if(!/^[A-Za-z0-9_]{20,}$/.test(tk)){toast('Paste the GitHub token first');return}createRoom(tk).then(()=>{renderShare();toast('Sharing is on — send Victòria the link')}).catch(e=>{setSync('err','Not synced');toast(String(e.message)==='auth'?'That token did not work — check it has the gist box ticked':'Could not create the shared space — try again')})}
   else if(a==='copylink'){const v=shareLink();(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Link copied!'),()=>{$('#shareL').select();toast('Select and copy the link')})}
   else if(a==='leaveroom'){if(b.dataset.sure){ROOM=null;try{localStorage.removeItem('sils-room2')}catch(x){}setSync('','On this phone');renderShare()}else{b.dataset.sure='1';b.textContent='Really leave?'}}
@@ -941,7 +942,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h.st
 function joinFromHash(){const h=location.hash.slice(1);if(!h.startsWith('join='))return false;const m=h.slice(5).match(/^([A-Za-z0-9]+)\.([A-Za-z0-9_]+)$/);if(m&&canNet){ROOM={g:m[1],k:m[2]};lsSet('sils-room2',JSON.stringify(ROOM));etag='';toast('Connected to your shared planner ♥');pull()}history.replaceState(null,'',location.pathname+'#plan');setView('plan');return true}
 function startLocal(){if(mode!=='wait')return;mode='local';loadLocal();if(!V('trips').length&&!ROOM){S.trips[DEF.id]={...DEF,_ts:1};saveLocal()}render();if(ROOM)pull().then(()=>{if(!V('trips').length){S.trips[DEF.id]={...DEF,_ts:1};render()}});else setSync('','On this phone')}
 function startDb(d){db=d;mode='db';S={trips:{},days:{},likes:{},custom:{},pack:{},money:{}};setSync('ok','Shared');render();for(const c of COLS){try{db.collection(c).onSnapshot(snap=>{const o={};for(const x of snap.docs){const v=x.data();if(v&&v.id)o[v.id]=v}S[c]=o;render()},()=>toast('Sync problem — reload the page'))}catch(e){}}}
-const DV='9';async function getJSON(name,glob){if(window[glob])return window[glob];const r=await fetch(name+'?v='+DV,{cache:'no-cache'});if(!r.ok)throw new Error(name);return r.json()}
+const DV='10';async function getJSON(name,glob){if(window[glob])return window[glob];const r=await fetch(name+'?v='+DV,{cache:'no-cache'});if(!r.ok)throw new Error(name);return r.json()}
 async function boot(){renderNav();try{
   $('#loadTxt').textContent='Loading 1,600+ places…';const d=await getJSON('data.json','__DATA');DATA=d.items;REG=d.regions;PLANS=d.plans||[];
   for(const x of DATA){BYID[x.i]=x;if(!BYNAME[x.n])BYNAME[x.n]=x}
