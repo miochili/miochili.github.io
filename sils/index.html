@@ -33,6 +33,11 @@ input,select,textarea{font-size:16px;min-height:44px;border:1.5px solid var(--li
 .scroll{overflow-x:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}.small{font-size:13px;color:var(--mut)}.empty{font-size:14px;color:var(--mut);font-style:italic;margin:0}
 @media(min-width:900px){body{padding-bottom:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.basesw{position:absolute;top:10px;right:10px;z-index:500;display:flex;background:var(--card);border-radius:12px;padding:3px;box-shadow:0 2px 10px #0003;gap:2px}.basesw:empty{display:none}.basesw button{border:0;background:none;border-radius:9px;padding:7px 10px;font-weight:700;font-size:13px;color:var(--ink);cursor:pointer;min-height:34px}.basesw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#map[data-base=sat] .mlab,#map[data-base=sat]{color:#fff}#map[data-base=sat]{background:#1d2a1f}#map[data-base=map]{background:#f2efe9}
+.exm.full{display:block!important;position:fixed!important;inset:0;z-index:1600;border-radius:0!important;margin:0!important;height:auto!important;background:var(--bg)}.exm.full #map{height:100%!important;border-radius:0!important}body.mapfull{overflow:hidden}body.mapfull .fab{display:none}
+@media(max-width:600px){.basesw button{padding:6px 8px;font-size:12px}}
+@media(max-width:899px){.ex.mapmode .exm{height:calc(100dvh - var(--mtop,160px) - 74px - env(safe-area-inset-bottom))}body:has(.ex.mapmode) .fab{display:none}.leaflet-control-attribution{font-size:9px}}
 </style>
 </head>
 <body>
@@ -204,7 +209,7 @@ input[type=range]{padding:0;min-height:30px;border:0;background:none;accent-colo
     </div>
     <div class="exm"><div id="map" role="region" aria-label="Map of places around Sils"></div>
       <div class="legend" id="legend"></div>
-      <div class="mapfab"><button data-act="area">Search this area</button><button data-act="near" id="nearBtn" hidden>Near me</button><button data-act="trains" aria-pressed="true">Trains</button><button data-act="fit">Fit</button><button data-act="home">Sils</button></div></div>
+      <div class="basesw" id="basesw" role="group" aria-label="Map style"></div><div class="mapfab"><button data-act="mapfull" id="fullBtn">Full screen</button><button data-act="area">Search this area</button><button data-act="near" id="nearBtn" hidden>Near me</button><button data-act="trains" aria-pressed="true">Trains</button><button data-act="fit">Fit</button><button data-act="home">Sils</button></div></div>
   </div>
 </section>
 
@@ -736,10 +741,16 @@ function renderExplore(){if(!DATA.length)return;fillDates();renderFilters();cons
 /* ============ map ============ */
 let LAYERS={};const cssv=n=>{const d=document.createElement('div');d.style.color=`var(${n})`;document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c||'#eee'};
 function initMap(){if(map||!window.L||!GEO)return;
-  map=L.map('map',{zoomControl:true,minZoom:7,maxZoom:17,preferCanvas:false,maxBounds:[[40.6,0.4],[43.3,4.5]]}).setView(SILS,9);
+  map=L.map('map',{zoomControl:true,minZoom:7,maxZoom:canNet?19:17,preferCanvas:false,maxBounds:[[40.6,0.4],[43.3,4.5]]}).setView(SILS,9);
   map.attributionControl.setPrefix('').addAttribution('ICGC · Natural Earth');
-  L.geoJSON(GEO.land,{style:{color:'#b9b2a3',weight:1,fillColor:cssv('--land2'),fillOpacity:1},interactive:false}).addTo(map);
-  L.geoJSON(GEO.cq,{style:{color:'#c9bfa9',weight:1.2,fillColor:cssv('--land'),fillOpacity:1},interactive:false}).addTo(map);
+  LAYERS.simple=L.layerGroup([L.geoJSON(GEO.land,{style:{color:'#b9b2a3',weight:1,fillColor:cssv('--land2'),fillOpacity:1},interactive:false}),L.geoJSON(GEO.cq,{style:{color:'#c9bfa9',weight:1.2,fillColor:cssv('--land'),fillOpacity:1},interactive:false})]);
+  if(canNet){const OSM='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';const ES='https://server.arcgisonline.com/ArcGIS/rest/services/';const tl=(u,o)=>L.tileLayer(u,Object.assign({maxZoom:19,detectRetina:false,crossOrigin:true},o));
+    BASES={map:tl('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',attribution:OSM+' © CARTO'}),
+      sat:L.layerGroup([tl(ES+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}),tl(ES+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{opacity:.55}),tl(ES+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}')]),
+      topo:tl('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{subdomains:'abc',maxNativeZoom:17,attribution:OSM+' · SRTM · © OpenTopoMap'}),
+      simple:LAYERS.simple}}
+  else BASES={simple:LAYERS.simple};
+  setBase(BASES[lsGet('sils-base','')]?lsGet('sils-base',''):canNet?'map':'simple');
   LAYERS.ml=L.geoJSON(GEO.ml,{style:{color:'#d8cfbb',weight:.7},interactive:false});
   LAYERS.cq=L.layerGroup(GEO.lab.map(([n,a,b])=>L.marker([a,b],{icon:L.divIcon({className:'mlab cq',html:esc(n),iconSize:null}),interactive:false})));
   const TOWNS=['Girona','Barcelona','Figueres','Olot','Vic','Blanes','Lloret de Mar','Tossa de Mar','Palafrugell','Roses','Cadaqués','Banyoles','Sant Feliu de Guíxols','Mataró','Granollers','Manresa','Terrassa','Sitges','Ripoll','Puigcerdà','Palamós','La Bisbal d\'Empordà','Santa Coloma de Farners','Caldes de Malavella','Hostalric','Begur','L\'Escala','Camprodon','Besalú','Berga'];
@@ -750,8 +761,12 @@ function initMap(){if(map||!window.L||!GEO)return;
   LAYERS.trains=L.layerGroup(TRAINS.map(([n,pts])=>L.polyline(pts,{color:'#1f2937',weight:3,opacity:.55,dashArray:'1 7',lineCap:'round'}).bindTooltip(n+' (schematic)',{sticky:true}))).addTo(map);
   mk=(L.markerClusterGroup?L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:36,disableClusteringAtZoom:12,spiderfyOnMaxZoom:true,chunkedLoading:true,iconCreateFunction:c=>{const n=c.getChildCount();const s=n>99?46:n>19?40:34;return L.divIcon({className:'clu',html:`<span>${n}</span>`,iconSize:[s,s]})}}):L.layerGroup()).addTo(map);
   L.marker(SILS,{zIndexOffset:3000,icon:L.divIcon({className:'',iconSize:[40,36],iconAnchor:[20,30],html:'<svg width="40" height="36" viewBox="-22 -26 44 42"><path d="M0 14 C-14 4 -22 -4 -22 -12 C-22 -20 -15 -25 -9 -25 C-4 -25 -1 -22 0 -19 C1 -22 4 -25 9 -25 C15 -25 22 -20 22 -12 C22 -4 14 4 0 14Z" fill="#d8432a" stroke="#fff" stroke-width="3"/></svg>'})}).addTo(map).bindTooltip('Sils — home',{direction:'top',offset:[0,-26]});
-  const zl=()=>{const z=map.getZoom();const sw=(ly,on)=>{if(on&&!map.hasLayer(ly))ly.addTo(map);if(!on&&map.hasLayer(ly))map.removeLayer(ly)};sw(LAYERS.cq,z<=8);sw(LAYERS.big,z>=9&&z<12);sw(LAYERS.ml,z>=11);sw(LAYERS.vil,z>=12)};map.on('zoomend',zl);zl();
-  renderLegend();if(navigator.geolocation&&canNet)$('#nearBtn').hidden=false;drawMarkers(lastL.length?lastL:filtered())}
+  map.on('zoomend',zoomLabels);zoomLabels();
+  $('#basesw').innerHTML=Object.keys(BASES).length>1?[['map','Map'],['sat','Satellite'],['topo','Terrain'],['simple','Simple']].map(([v,l])=>`<button data-act="base" data-v="${v}" aria-pressed="${v===BASE}">${l}</button>`).join(''):'';renderLegend();if(navigator.geolocation&&canNet)$('#nearBtn').hidden=false;drawMarkers(lastL.length?lastL:filtered())}
+let BASES={},BASE='simple';
+function zoomLabels(){if(!map)return;const z=map.getZoom(),s=BASE==='simple';const sw=(ly,on)=>{if(!ly)return;if(on&&!map.hasLayer(ly))ly.addTo(map);if(!on&&map.hasLayer(ly))map.removeLayer(ly)};sw(LAYERS.cq,s&&z<=8);sw(LAYERS.big,s&&z>=9&&z<12);sw(LAYERS.ml,s&&z>=11);sw(LAYERS.vil,s&&z>=12)}
+function setBase(k){if(!map||!BASES[k])return;Object.values(BASES).forEach(l=>{if(map.hasLayer(l))map.removeLayer(l)});BASES[k].addTo(map);if(BASES[k].bringToBack)BASES[k].bringToBack();else BASES[k].eachLayer(l=>l.bringToBack&&l.bringToBack());BASE=k;lsSet('sils-base',k);$('#map').dataset.base=k;
+  if(map.getZoom()>(k==='simple'?17:19))map.setZoom(17);map.setMaxZoom(k==='simple'?17:19);document.querySelectorAll('#basesw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));zoomLabels()}
 function renderLegend(){$('#legend').innerHTML=Object.entries(CATS).filter(([k])=>k!=='own'&&k!=='home').map(([k,[l,c]])=>`<button data-act="cat" data-v="${k}" aria-pressed="${!F.cats.size||F.cats.has(k)}"><span class="dot" style="--c:${c}"></span>${esc(l)}</button>`).join('')}
 function pinIcon(x){const l=like(x.i),c=ccol(x.c);if(x.au)return L.divIcon({className:'',iconSize:[10,10],html:`<div class="mdot" style="--c:${c}"></div>`});const s=x.pk?36:30;
   return L.divIcon({className:'',iconSize:[s,s],iconAnchor:[s/2-2,s+2],popupAnchor:[0,-s],html:`<div class="mpin${x.pk?' pk':''}${l.n&&l.v?' both':''}" style="--c:${c}">${ico(x.c)}</div>`})}
@@ -763,7 +778,7 @@ function goMap(){location.hash='#explore';setTimeout(()=>{initMap();$('#ex').cla
 function focusOn(x){if(!x||x.la==null)return;goMap();setTimeout(()=>{if(!map)return;map.setView([x.la,x.lo],14);L.popup().setLatLng([x.la,x.lo]).setContent(popHtml(x,MEDIA[x.i]&&safeUrl(MEDIA[x.i].img))).openOn(map)},260)}
 function showRoute(date){const t=cur();if(!t)return;const d=dd(t.id,date);const its=(d.items||[]).slice().sort((a,b)=>String(a.tm||'99').localeCompare(String(b.tm||'99'))).map(i=>i.ref&&byId(i.ref)).filter(x=>x&&x.la!=null);if(!its.length){toast('No places with a location on this day');return}
   goMap();setTimeout(()=>{if(!map)return;if(routeLayer)map.removeLayer(routeLayer);const pts=[SILS,...its.map(x=>[x.la,x.lo])];routeLayer=L.layerGroup([L.polyline(pts,{color:'#d8432a',weight:4,opacity:.85}),...its.map((x,k)=>L.marker([x.la,x.lo],{zIndexOffset:2500,icon:L.divIcon({className:'',iconSize:[26,26],html:`<div class="rnum">${k+1}</div>`})}).bindPopup(popHtml(x)))]).addTo(map);map.fitBounds(pts,{padding:[40,40],maxZoom:13});toast(fmt(date,{weekday:'long'})+' on the map')},300)}
-function syncMode(){const m=$('#ex').classList.contains('mapmode');for(const b of document.querySelectorAll('[data-act=mode]'))b.setAttribute('aria-pressed',String((b.dataset.v==='map')===m));if(map)setTimeout(()=>map.invalidateSize(),60)}
+function syncMode(){const mm=$('#map');if(mm&&innerWidth<900)setTimeout(()=>{const t=$('#map').closest('.exm').getBoundingClientRect().top+scrollY;document.documentElement.style.setProperty('--mtop',Math.round(t)+'px');map&&map.invalidateSize()},30);const m=$('#ex').classList.contains('mapmode');for(const b of document.querySelectorAll('[data-act=mode]'))b.setAttribute('aria-pressed',String((b.dataset.v==='map')===m));if(map)setTimeout(()=>map.invalidateSize(),60)}
 
 /* ============ surprise ============ */
 const SPT={rom:'Romantic',rain:'Indoors / rainy',kids:'With the cousins',fun:'Games & fun',free:'Free',pick:'Top picks only',now:'Good during this visit'};let spTog=new Set(['now']);
@@ -897,6 +912,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='aidayall'){const t=cur();aiDays=daysOf(t).filter(d=>dd(t.id,d).tag!=='fam');renderAI()}
   else if(a==='aipref'){const v=b.dataset.v;aiPrefs.has(v)?aiPrefs.delete(v):aiPrefs.add(v);renderAI()}
   else if(a==='aiRun')runAI();
+  else if(a==='base')setBase(b.dataset.v);else if(a==='mapfull'){const ex=$('#map').closest('.exm');const on=!ex.classList.contains('full');ex.classList.toggle('full',on);document.body.classList.toggle('mapfull',on);b.textContent=on?'Close':'Full screen';setTimeout(()=>map&&map.invalidateSize(),60)}
   else if(a==='chat')openChat();else if(a==='chclose')$('#chat').hidden=true;else if(a==='chclear'){CHAT=[];saveChat();renderChat()}
   else if(a==='chsug')sendChat(b.textContent);
   else if(a==='chapply'){const m=CHAT[+b.dataset.m];const d=normPlan(splitPlan(m.content).plan)[+b.dataset.k];if(!d)return;const day=$('#chd'+b.dataset.m+'_'+b.dataset.k).value;applyAI({...d,date:day,stops:d.stops.map(s=>({time:s.time,id:s.id,text:s.id?'':(s.name+(s.town?' ('+s.town+')':'')+(s.note?' — '+s.note:'')).slice(0,140),url:s.url}))});toast('Added to '+fmt(day,{weekday:'long'}));b.textContent='Added ✓';b.disabled=true}
@@ -942,7 +958,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h.st
 function joinFromHash(){const h=location.hash.slice(1);if(!h.startsWith('join='))return false;const m=h.slice(5).match(/^([A-Za-z0-9]+)\.([A-Za-z0-9_]+)$/);if(m&&canNet){ROOM={g:m[1],k:m[2]};lsSet('sils-room2',JSON.stringify(ROOM));etag='';toast('Connected to your shared planner ♥');pull()}history.replaceState(null,'',location.pathname+'#plan');setView('plan');return true}
 function startLocal(){if(mode!=='wait')return;mode='local';loadLocal();if(!V('trips').length&&!ROOM){S.trips[DEF.id]={...DEF,_ts:1};saveLocal()}render();if(ROOM)pull().then(()=>{if(!V('trips').length){S.trips[DEF.id]={...DEF,_ts:1};render()}});else setSync('','On this phone')}
 function startDb(d){db=d;mode='db';S={trips:{},days:{},likes:{},custom:{},pack:{},money:{}};setSync('ok','Shared');render();for(const c of COLS){try{db.collection(c).onSnapshot(snap=>{const o={};for(const x of snap.docs){const v=x.data();if(v&&v.id)o[v.id]=v}S[c]=o;render()},()=>toast('Sync problem — reload the page'))}catch(e){}}}
-const DV='11';async function getJSON(name,glob){if(window[glob])return window[glob];const r=await fetch(name+'?v='+DV,{cache:'no-cache'});if(!r.ok)throw new Error(name);return r.json()}
+const DV='13';async function getJSON(name,glob){if(window[glob])return window[glob];const r=await fetch(name+'?v='+DV,{cache:'no-cache'});if(!r.ok)throw new Error(name);return r.json()}
 async function boot(){renderNav();try{
   $('#loadTxt').textContent='Loading 1,600+ places…';const d=await getJSON('data.json','__DATA');DATA=d.items;REG=d.regions;PLANS=d.plans||[];
   for(const x of DATA){BYID[x.i]=x;if(!BYNAME[x.n])BYNAME[x.n]=x}
