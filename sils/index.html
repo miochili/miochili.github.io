@@ -624,7 +624,7 @@ function applyAI(d){const t=cur();if(!t)return;const day=dd(t.id,d.date);const i
 
 
 /* ============ LLM engines (Claude Opus 5.5 / Claude API + web / Gemini + Google) ============ */
-const LOCKED=null;
+const LOCKED={"s":"viqvdeilV2zEGs1ahBkK1Q==","iv":"Cu8kLPIqF1CTts3D","c":"qy5K1O4J5hhO8vY8oJp2Z5bFtJ2NI7stFTls/jvTx54Y25UMFVycQvnnG3b7Q33WhlTj8MShKYRgAlMucERns/Vf9v0A"};
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function lockKey(pw,salt){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFC').trim().toLowerCase()),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function encKey(key,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await lockKey(pw,salt);const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(key));return {s:b64(salt),iv:b64(iv),c:b64(c)}}
@@ -968,7 +968,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h.st
 function joinFromHash(){const h=location.hash.slice(1);if(h.startsWith('aikey=')){const k=decodeURIComponent(h.slice(6)).trim();if(/^[A-Za-z0-9_.-]{20,200}$/.test(k)){lsSet('sils-gkey',k);setTimeout(()=>{toast('AI key added on this phone ✓');renderKeys();renderEngines();renderAI()},400)}history.replaceState(null,'',location.pathname+'#plan');setView('plan');return true}if(!h.startsWith('join='))return false;const m=h.slice(5).match(/^([A-Za-z0-9]+)\.([A-Za-z0-9_]+)$/);if(m&&canNet){ROOM={g:m[1],k:m[2]};lsSet('sils-room2',JSON.stringify(ROOM));etag='';toast('Connected to your shared planner ♥');pull()}history.replaceState(null,'',location.pathname+'#plan');setView('plan');return true}
 function startLocal(){if(mode!=='wait')return;mode='local';loadLocal();if(!V('trips').length&&!ROOM){S.trips[DEF.id]={...DEF,_ts:1};saveLocal()}render();if(ROOM)pull().then(()=>{if(!V('trips').length){S.trips[DEF.id]={...DEF,_ts:1};render()}});else setSync('','On this phone')}
 function startDb(d){db=d;mode='db';S={trips:{},days:{},likes:{},custom:{},pack:{},money:{}};setSync('ok','Shared');render();for(const c of COLS){try{db.collection(c).onSnapshot(snap=>{const o={};for(const x of snap.docs){const v=x.data();if(v&&v.id)o[v.id]=v}S[c]=o;render()},()=>toast('Sync problem — reload the page'))}catch(e){}}}
-const DV='16';async function getJSON(name,glob){if(window[glob])return window[glob];const r=await fetch(name+'?v='+DV,{cache:'no-cache'});if(!r.ok)throw new Error(name);return r.json()}
+const DV='17';async function getJSON(name,glob){if(window[glob])return window[glob];const r=await fetch(name+'?v='+DV,{cache:'no-cache'});if(!r.ok)throw new Error(name);return r.json()}
 async function boot(){renderNav();try{
   $('#loadTxt').textContent='Loading 1,600+ places…';const d=await getJSON('data.json','__DATA');DATA=d.items;REG=d.regions;PLANS=d.plans||[];
   for(const x of DATA){BYID[x.i]=x;if(!BYNAME[x.n])BYNAME[x.n]=x}
