@@ -813,7 +813,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h.st
 function joinFromHash(){const h=location.hash.slice(1);if(!h.startsWith('join='))return false;const m=h.slice(5).match(/^([A-Za-z0-9]+)\.([A-Za-z0-9_]+)$/);if(m&&canNet){ROOM={g:m[1],k:m[2]};lsSet('sils-room2',JSON.stringify(ROOM));etag='';toast('Connected to your shared planner ♥');pull()}history.replaceState(null,'',location.pathname+'#plan');setView('plan');return true}
 function startLocal(){if(mode!=='wait')return;mode='local';loadLocal();if(!V('trips').length&&!ROOM){S.trips[DEF.id]={...DEF,_ts:1};saveLocal()}render();if(ROOM)pull().then(()=>{if(!V('trips').length){S.trips[DEF.id]={...DEF,_ts:1};render()}});else setSync('','On this phone')}
 function startDb(d){db=d;mode='db';S={trips:{},days:{},likes:{},custom:{},pack:{},money:{}};setSync('ok','Shared');render();for(const c of COLS){try{db.collection(c).onSnapshot(snap=>{const o={};for(const x of snap.docs){const v=x.data();if(v&&v.id)o[v.id]=v}S[c]=o;render()},()=>toast('Sync problem — reload the page'))}catch(e){}}}
-async function getJSON(name,glob){if(window[glob])return window[glob];const r=await fetch(name);if(!r.ok)throw new Error(name);return r.json()}
+const DV='6';async function getJSON(name,glob){if(window[glob])return window[glob];const r=await fetch(name+'?v='+DV,{cache:'no-cache'});if(!r.ok)throw new Error(name);return r.json()}
 async function boot(){renderNav();try{
   $('#loadTxt').textContent='Loading 1,500 places…';const d=await getJSON('data.json','__DATA');DATA=d.items;REG=d.regions;PLANS=d.plans||[];
   for(const x of DATA){BYID[x.i]=x;if(!BYNAME[x.n])BYNAME[x.n]=x}
