@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nota · What do I need?</title>
+<meta name="claude:search" content="Nota is a weighted grade calculator for school and university. Enter each exam with its weight and grade, leave the ones still to come empty, and it shows the grade you need to pass or reach a target, with a gauge and what-if bars. Supports the Spanish 0–10 scale and the Swiss 1–6 scale, several subjects, an exam-average rule and rounding. Bold red and white, in English, Spanish, Catalan and German.">
+<meta name="description" content="Find out what grade you need on your next exam. Spanish 0–10 and Swiss 1–6 grades.">
+<meta name="theme-color" content="#e5383b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nota">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="fav.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141016);--ink:light-dark(#17131a,#f5f0ea);--mut:light-dark(#655f6b,#b3abb8);--red:light-dark(#e5383b,#d02c30);--deep:light-dark(#b8242a,#9e1e23);--on:#fff;--yel:#ffc93c;--line:light-dark(#ebe6e1,#2f2934);--card:light-dark(#f8f5f2,#1e1922);--ok:light-dark(#1f9d55,#3ccf7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.num{font-family:Archivo,Inter,sans-serif;font-stretch:125%;line-height:1.05;margin:0;font-weight:800}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left)) 0 max(18px,env(safe-area-inset-right))}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--red);color:var(--on);padding:calc(14px + env(safe-area-inset-top)) 0 0;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -10% -60% 40%;height:120%;background:var(--deep);border-radius:50%;opacity:.55;pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:Archivo,Inter,sans-serif;font-stretch:125%;font-weight:900;font-size:22px;letter-spacing:-.01em}
+.brand svg{width:36px;height:36px;border-radius:10px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.seg{display:flex;gap:2px;background:rgba(0,0,0,.2);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:var(--on);min-height:38px;padding:0 12px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--on);color:var(--red)}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:18px 0 0;padding-bottom:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:2px solid rgba(255,255,255,.45);background:none;color:var(--on);min-height:40px;padding:0 16px;border-radius:999px;font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--on);border-color:var(--on);color:#17131a}
+.tabs .plus{width:40px;padding:0;font-size:22px;line-height:1}
+.stage{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:16px 40px;align-items:center;padding:20px 0 34px}
+.gauge{position:relative;max-width:440px;width:100%;margin:0 auto}
+.gauge svg{display:block;width:100%;height:auto;overflow:visible}
+.gauge .num{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:clamp(64px,15vw,112px);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.gauge .num.small{font-size:clamp(44px,10vw,72px)}
+.gauge .lab{position:absolute;bottom:-4px;font-size:13px;opacity:.85;font-weight:600}
+#arcF{transition:stroke-dasharray .5s cubic-bezier(.2,.8,.2,1)}
+#tick{transition:transform .5s cubic-bezier(.2,.8,.2,1);transform-origin:150px 158px}
+.say h2{font-size:clamp(26px,3.6vw,40px);font-stretch:112%;max-width:20ch}
+.say .sub{margin:10px 0 0;font-size:17px;opacity:.95;max-width:42ch}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill{background:rgba(0,0,0,.18);border-radius:12px;padding:7px 12px;font-size:14px;line-height:1.3}
+.pill b{font-size:16px;font-variant-numeric:tabular-nums}
+.pill.warn{background:var(--yel);color:#2a1d00}
+.copy{margin-top:18px;border:0;background:var(--on);color:var(--red);min-height:46px;padding:0 20px;border-radius:999px;font-weight:700;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.copy:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.15)}
+@media(max-width:760px){.hero::after{inset:auto -60% -30% 10%;height:60%;opacity:.4}.stage{grid-template-columns:1fr;text-align:center}.say h2,.say .sub{margin-inline:auto}.pills{justify-content:center}.brand span{display:none}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div class="nav">
+      <div class="brand">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#fff"/><path d="M12 44a20 20 0 0 1 40 0" fill="none" stroke="#f3c7c8" stroke-width="7" stroke-linecap="round"/><path d="M12 44a20 20 0 0 1 31.3-16.5" fill="none" stroke="#e5383b" stroke-width="7" stroke-linecap="round"/><path d="M32 44 46 27" stroke="#17131a" stroke-width="4.5" stroke-linecap="round"/><circle cx="32" cy="44" r="5.5" fill="#17131a"/><circle cx="32" cy="44" r="2.2" fill="#ffc93c"/></svg>
+        <span>Nota</span>
+      </div>
+      <div class="seg" id="langs" role="group" aria-label="Language"></div>
+    </div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="stage">
+      <div class="gauge">
+        <svg viewBox="0 0 300 180" aria-hidden="true">
+          <path d="M28 158A122 122 0 0 1 272 158" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="24" stroke-linecap="round" pathLength="100"/>
+          <path id="arcF" d="M28 158A122 122 0 0 1 272 158" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+          <g id="tick"><line x1="150" y1="16" x2="150" y2="60" stroke="var(--yel)" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="10" r="6" fill="var(--yel)"/></g>
+        </svg>
+        <div class="num" id="big">–</div>
+        <span class="lab" id="lmin" style="left:4%"></span><span class="lab" id="lmax" style="right:4%"></span>
+      </div>
+      <div class="say" aria-live="polite">
+        <h2 id="msg"></h2>
+        <p class="sub" id="sub"></p>
+        <div class="pills" id="pills"></div>
+        <button class="copy" id="copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span id="copyT"></span></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding-block:30px 10px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+.h h2{font-size:26px;font-stretch:115%}
+.sysTag{font-size:13px;color:var(--mut);font-weight:600}
+.r{display:grid;grid-template-columns:minmax(0,1fr) 96px 96px auto 44px;gap:8px;align-items:center;padding:8px;border-radius:16px;background:var(--card);margin-bottom:8px;transition:background .2s}
+.r.todo{background:light-dark(#fff1f0,#2a1619);box-shadow:inset 0 0 0 2px var(--red)}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) 96px 96px auto 44px;gap:8px;padding:0 8px 4px;font-size:13px;color:var(--mut);font-weight:600}
+input,select{width:100%;min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+input:focus,select:focus{border-color:var(--red);outline:none}
+input.g{font-weight:700;font-size:18px;text-align:center;font-variant-numeric:tabular-nums}
+input.w{text-align:center;font-variant-numeric:tabular-nums}
+input.g:placeholder-shown{border-style:dashed;border-color:var(--red)}
+input.g::placeholder{color:var(--red);font-weight:800}
+.ex{min-height:40px;padding:0 10px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-size:13px;font-weight:700;color:var(--mut)}
+.ex[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.ex[hidden]{display:none}
+.del{width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--mut);font-size:22px}
+.del:hover{color:var(--red);background:var(--bg)}
+@media(max-width:560px){
+ .hd{display:none}
+ .r{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto 44px;grid-template-areas:"n n n d" "w g e e"}
+ .r .n{grid-area:n}.r .w{grid-area:w}.r .g{grid-area:g}.r .ex{grid-area:e}.r .del{grid-area:d}
+ .r .w::placeholder,.r .g::placeholder{font-size:14px}
+}
+.bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.btn{min-height:46px;padding:0 18px;border:2px solid var(--ink);background:none;border-radius:999px;font-weight:700}
+.btn.ghost{border-color:var(--line);font-weight:600}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.note.bad{color:var(--red);font-weight:700}
+.panel{background:var(--card);border-radius:20px;padding:20px}
+.panel h3{margin:0 0 4px;font-size:14px;color:var(--mut);font-weight:600}
+.panel>div{margin-bottom:18px}
+.panel>div:last-child{margin-bottom:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips button{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-variant-numeric:tabular-nums}
+.chips button[aria-pressed=true]{border-color:var(--red);background:var(--red);color:var(--on)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;min-height:44px}
+.sw input{appearance:none;-webkit-appearance:none;width:52px;min-height:0;height:30px;border-radius:999px;border:0;background:var(--line);position:relative;flex:none;padding:0;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw input:checked{background:var(--red)}
+.sw input:checked::after{transform:translateX(22px)}
+.inl{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;margin-top:8px}
+.inl span{font-size:14px;color:var(--mut)}
+.danger{border:0;background:none;color:var(--red);font-weight:700;min-height:44px;padding:0}
+</style>
+<main class="wrap">
+  <div class="cols">
+    <section>
+      <div class="h"><h2 id="t_grades"></h2><span class="sysTag" id="sysTag"></span></div>
+      <div class="hd"><span id="t_part"></span><span id="t_w" style="text-align:center"></span><span id="t_g" style="text-align:center"></span><span></span><span></span></div>
+      <div id="rows"></div>
+      <div class="bar2">
+        <button class="btn" id="add"></button>
+        <button class="btn ghost" id="even"></button>
+      </div>
+      <p class="note" id="wnote"></p>
+      <p class="note" id="t_hint"></p>
+    </section>
+    <aside class="panel">
+      <div>
+        <h3 id="t_sys"></h3>
+        <div class="chips" id="sys"></div>
+      </div>
+      <div>
+        <h3 id="t_target"></h3>
+        <div class="chips" id="tchips"></div>
+        <div class="inl"><span id="t_custom"></span><input id="target" type="text" inputmode="decimal" aria-label="Target"></div>
+      </div>
+      <div>
+        <h3 id="t_round"></h3>
+        <div class="chips" id="rchips"></div>
+      </div>
+      <div>
+        <label class="sw"><span id="t_exr"></span><input type="checkbox" id="exOn"></label>
+        <div class="inl" id="exBox"><span id="t_exmin"></span><input id="exMin" type="text" inputmode="decimal" aria-label="Exam minimum"></div>
+      </div>
+      <div>
+        <h3 id="t_name"></h3>
+        <input id="sname" type="text" autocomplete="off">
+        <button class="danger" id="delSub"></button>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<style>
+.wi{padding-block:34px 20px}
+.wi h2{font-size:26px;font-stretch:115%}
+.wi .note{margin:6px 0 16px}
+.wr{display:grid;grid-template-columns:48px minmax(0,1fr) 64px;gap:12px;align-items:center;margin:6px 0;font-variant-numeric:tabular-nums}
+.wr .s{font-weight:800;text-align:right;font-family:Archivo,Inter,sans-serif}
+.wr .t{height:26px;background:var(--card);border-radius:8px;overflow:hidden}
+.wr .t b{display:block;height:100%;border-radius:8px;background:var(--line);transition:width .4s}
+.wr.ok .t b{background:var(--red)}
+.wr .v{font-weight:700;text-align:right}
+.wr.ok .v{color:var(--red)}
+.wr.first .s::after{content:" ←";color:var(--red)}
+</style>
+<section class="wi wrap" id="wiSec">
+  <h2 id="wiT"></h2>
+  <p class="note" id="wiS"></p>
+  <div id="wi"></div>
+</section>
+
+<style>
+footer{border-top:2px solid var(--line);margin-top:20px;padding-block:22px calc(30px + env(safe-area-inset-bottom));font-size:14px;color:var(--mut)}
+footer p{margin:4px 0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 60px));visibility:hidden;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 8px 6px 18px;display:flex;align-items:center;gap:12px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.25);transition:transform .3s;z-index:9;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.toast button{border:0;background:var(--yel);color:#2a1d00;border-radius:999px;min-height:38px;padding:0 14px;font-weight:700}
+.toast button[hidden]{display:none}
+</style>
+<footer class="wrap">
+  <p id="t_install"></p>
+  <p id="t_saved"></p>
+</footer>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo" hidden></button></div>
+
+<script>
+{
+const SYS={
+  es:{min:0,max:10,pass:5,round:0,rel:false,step:1,targets:[5,7,9],rounds:[0,0.1,0.5,1]},
+  ch:{min:1,max:6,pass:4,round:0.5,rel:true,step:0.5,targets:[4,4.5,5,5.5],rounds:[0,0.1,0.5,1]}
+};
+const LOC={en:"en",es:"es",ca:"ca",de:"de-CH"};
+const T={
+en:{title:"What do I need?",grades:"Your grades",part:"Exam or task",w:"Weight %",wr:"Weight",g:"Grade",add:"+ Add",even:"Split weights evenly",hint:"Leave a grade empty for exams you still have to take.",sys:"Grading system",es:"Spain · 0–10",ch:"Switzerland · 1–6",target:"I want to finish with",custom:"Other target",round:"Final grade is rounded to",none:"No rounding",exr:"Exams need their own minimum average",exmin:"Minimum exam average",name:"Subject name",subj:n=>`Subject ${n}`,delSub:"Delete this subject",pass:"pass",exam:"Exam",
+ needIn:n=>`needed in ${n}`,needEach:n=>`needed in each: ${n}`,toGet:t=>`to finish with a ${t}.`,roundsUp:(e,t)=>` A ${e} rounds up to ${t}.`,
+ done:"You've already made it!",doneSub:m=>`Even a ${m} on the rest is enough.`,imp:"Not reachable this time",impSub:m=>`You'd need more than a ${m}. Try a lower target.`,
+ final:"Your final grade",passed:"Passed 🎉",failed:"Below the pass mark",noW:"Add weights to start",
+ soFar:"Points so far",eRule:"Exam rule",sum:p=>`Weights add up to ${p}%`,sumBad:"they should add up to 100%",rel:"Swiss weights are relative: use 1, 2, 0.5… They don't need to add up to anything.",
+ wiT:n=>`If you get… in ${n}`,wiS:"Your final grade for each possible result. Red means you reach your target.",copy:"Copy result",copied:"Copied!",copyFail:"Couldn't copy",removed:"Removed",undo:"Undo",
+ share:(v,n,t)=>`I need a ${v} in ${n} to finish with a ${t} 🎯`,shareDone:"I've already passed! 🎉",
+ install:"Tip: on iPhone tap Share → Add to Home Screen. On Android tap ⋮ → Add to Home screen.",saved:"Everything stays on this device; nothing is sent anywhere.",
+ ex1:"Exam 1",ex2:"Exam 2",other:"Coursework"},
+es:{title:"¿Qué nota necesito?",grades:"Tus notas",part:"Examen o tarea",w:"Peso %",wr:"Peso",g:"Nota",add:"+ Añadir",even:"Repartir pesos por igual",hint:"Deja vacía la nota de los exámenes que aún te quedan.",sys:"Sistema de notas",es:"España · 0–10",ch:"Suiza · 1–6",target:"Quiero acabar con",custom:"Otra nota",round:"La nota final se redondea a",none:"Sin redondeo",exr:"Los exámenes necesitan su propia media mínima",exmin:"Media mínima de exámenes",name:"Asignatura",subj:n=>`Asignatura ${n}`,delSub:"Borrar esta asignatura",pass:"aprobado",exam:"Examen",
+ needIn:n=>`necesaria en ${n}`,needEach:n=>`necesaria en cada uno: ${n}`,toGet:t=>`para acabar con un ${t}.`,roundsUp:(e,t)=>` Un ${e} se redondea a ${t}.`,
+ done:"¡Ya lo tienes!",doneSub:m=>`Aunque saques un ${m} en el resto.`,imp:"Esta vez no se puede",impSub:m=>`Necesitarías más de un ${m}. Prueba con otra nota.`,
+ final:"Tu nota final",passed:"Aprobado 🎉",failed:"Por debajo del aprobado",noW:"Añade los pesos para empezar",
+ soFar:"Puntos hasta ahora",eRule:"Regla de exámenes",sum:p=>`Los pesos suman ${p}%`,sumBad:"deberían sumar 100%",rel:"En Suiza los pesos son relativos: 1, 2, 0,5… No tienen que sumar nada.",
+ wiT:n=>`Si sacas… en ${n}`,wiS:"Tu nota final para cada resultado posible. En rojo, llegas a tu objetivo.",copy:"Copiar resultado",copied:"¡Copiado!",copyFail:"No se pudo copiar",removed:"Borrado",undo:"Deshacer",
+ share:(v,n,t)=>`Necesito un ${v} en ${n} para acabar con un ${t} 🎯`,shareDone:"¡Ya he aprobado! 🎉",
+ install:"Consejo: en iPhone toca Compartir → Añadir a pantalla de inicio. En Android, ⋮ → Añadir a pantalla de inicio.",saved:"Todo se guarda en este dispositivo; no se envía nada.",
+ ex1:"Examen 1",ex2:"Examen 2",other:"Otros"},
+ca:{title:"Quina nota necessito?",grades:"Les teves notes",part:"Examen o tasca",w:"Pes %",wr:"Pes",g:"Nota",add:"+ Afegir",even:"Repartir pesos igual",hint:"Deixa buida la nota dels exàmens que encara et queden.",sys:"Sistema de notes",es:"Espanya · 0–10",ch:"Suïssa · 1–6",target:"Vull acabar amb",custom:"Una altra nota",round:"La nota final s'arrodoneix a",none:"Sense arrodonir",exr:"Els exàmens necessiten la seva pròpia mitjana mínima",exmin:"Mitjana mínima d'exàmens",name:"Assignatura",subj:n=>`Assignatura ${n}`,delSub:"Esborrar aquesta assignatura",pass:"aprovat",exam:"Examen",
+ needIn:n=>`necessària a ${n}`,needEach:n=>`necessària a cadascun: ${n}`,toGet:t=>`per acabar amb un ${t}.`,roundsUp:(e,t)=>` Un ${e} s'arrodoneix a ${t}.`,
+ done:"Ja ho tens!",doneSub:m=>`Encara que treguis un ${m} a la resta.`,imp:"Aquesta vegada no s'hi arriba",impSub:m=>`Necessitaries més d'un ${m}. Prova una altra nota.`,
+ final:"La teva nota final",passed:"Aprovat 🎉",failed:"Per sota de l'aprovat",noW:"Afegeix els pesos per començar",
+ soFar:"Punts fins ara",eRule:"Regla d'exàmens",sum:p=>`Els pesos sumen ${p}%`,sumBad:"haurien de sumar 100%",rel:"A Suïssa els pesos són relatius: 1, 2, 0,5… No cal que sumin res.",
+ wiT:n=>`Si treus… a ${n}`,wiS:"La teva nota final per a cada resultat possible. En vermell, arribes a l'objectiu.",copy:"Copiar resultat",copied:"Copiat!",copyFail:"No s'ha pogut copiar",removed:"Esborrat",undo:"Desfer",
+ share:(v,n,t)=>`Necessito un ${v} a ${n} per acabar amb un ${t} 🎯`,shareDone:"Ja he aprovat! 🎉",
+ install:"Consell: a l'iPhone toca Compartir → Afegir a la pantalla d'inici. A Android, ⋮ → Afegir a la pantalla d'inici.",saved:"Tot es desa en aquest dispositiu; no s'envia res.",
+ ex1:"Examen 1",ex2:"Examen 2",other:"Altres"},
+de:{title:"Was brauche ich?",grades:"Deine Noten",part:"Prüfung oder Arbeit",w:"Gewicht %",wr:"Gewicht",g:"Note",add:"+ Hinzufügen",even:"Gewichte gleich verteilen",hint:"Lass die Note bei Prüfungen leer, die noch kommen.",sys:"Notensystem",es:"Spanien · 0–10",ch:"Schweiz · 1–6",target:"Ich will am Ende",custom:"Andere Note",round:"Zeugnisnote wird gerundet auf",none:"Nicht runden",exr:"Prüfungen brauchen einen eigenen Mindestschnitt",exmin:"Mindestschnitt Prüfungen",name:"Fach",subj:n=>`Fach ${n}`,delSub:"Dieses Fach löschen",pass:"genügend",exam:"Prüfung",
+ needIn:n=>`brauchst du in ${n}`,needEach:n=>`brauchst du in jeder: ${n}`,toGet:t=>`für eine ${t} am Ende.`,roundsUp:(e,t)=>` Eine ${e} wird auf ${t} gerundet.`,
+ done:"Du hast es schon geschafft!",doneSub:m=>`Sogar eine ${m} im Rest reicht.`,imp:"Diesmal nicht erreichbar",impSub:m=>`Du bräuchtest mehr als eine ${m}. Probier ein tieferes Ziel.`,
+ final:"Deine Schlussnote",passed:"Genügend 🎉",failed:"Ungenügend",noW:"Gib Gewichte ein, um zu starten",
+ soFar:"Punkte bisher",eRule:"Prüfungsregel",sum:p=>`Gewichte ergeben ${p}%`,sumBad:"sollten 100% ergeben",rel:"Schweizer Gewichte sind relativ: 1, 2, 0.5 … Sie müssen nichts Bestimmtes ergeben.",
+ wiT:n=>`Wenn du … in ${n} schreibst`,wiS:"Deine Schlussnote für jedes mögliche Resultat. Rot heisst: Ziel erreicht.",copy:"Resultat kopieren",copied:"Kopiert!",copyFail:"Kopieren ging nicht",removed:"Gelöscht",undo:"Rückgängig",
+ share:(v,n,t)=>`Ich brauche eine ${v} in ${n} für eine ${t} 🎯`,shareDone:"Ich habe schon bestanden! 🎉",
+ install:"Tipp: Auf dem iPhone Teilen → Zum Home-Bildschirm. Auf Android ⋮ → Zum Startbildschirm hinzufügen.",saved:"Alles bleibt auf diesem Gerät; nichts wird verschickt.",
+ ex1:"Prüfung 1",ex2:"Prüfung 2",other:"Mitarbeit"}
+};
+const KEY="nota.v2";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{if(v===""||v==null)return null;const x=parseFloat(String(v).trim().replace(",","."));return isFinite(x)?x:null};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const newSub=(sys,rows)=>({id:uid(),name:"",sys,target:SYS[sys].pass,round:SYS[sys].round,exOn:false,exMin:SYS[sys].pass,rows});
+const navLang=(navigator.language||"en").slice(0,2);
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.subs)||!S.subs.length){
+  S={lang:T[navLang]?navLang:"en",cur:null,subs:[newSub("es",[{n:"",k:"ex1",w:42.5,g:"4.1",ex:true},{n:"",k:"ex2",w:42.5,g:"",ex:true},{n:"",k:"other",w:15,g:"7.8",ex:false}])]};
+}
+if(!S.subs.find(s=>s.id===S.cur))S.cur=S.subs[0].id;
+const sub=()=>S.subs.find(s=>s.id===S.cur);
+const L=()=>T[S.lang];
+const fmt=(x,d=2)=>{const r=Math.round(x*10**d)/10**d;return r.toLocaleString(LOC[S.lang],{maximumFractionDigits:d})};
+const up2=x=>Math.ceil(x*100-1e-7)/100;
+const rnd=(x,st)=>st>0?Math.round(x/st+1e-9)*st:x;
+const nm=r=>r.n||(r.k?L()[r.k]:"")||L().part;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+let toastTimer,undoFn=null;
+function toast(msg,undo){
+  $("toastT").textContent=msg;undoFn=undo||null;$("undo").hidden=!undo;$("undo").textContent=L().undo;
+  $("toast").classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$("toast").classList.remove("on");undoFn=null},undo?6000:1800);
+}
+
+function compute(s){
+  const sy=SYS[s.sys];
+  const ws=s.rows.map(r=>Math.max(0,num(r.w)||0));
+  const wsum=ws.reduce((a,b)=>a+b,0);
+  const D=sy.rel?wsum:100;
+  let known=0,wB=0,kE=0,wE=0,wBE=0;const blanks=[];
+  s.rows.forEach((r,i)=>{
+    const w=D>0?ws[i]/D:0,g=num(r.g);
+    if(g==null){if(w>0){wB+=w;blanks.push(r)}if(r.ex){wE+=w;wBE+=w}}
+    else{known+=w*g;if(r.ex){wE+=w;kE+=w*g}}
+  });
+  const target=num(s.target)??sy.pass;
+  const eff=s.round>0?target-s.round/2:target;
+  const exOn=s.exOn&&wE>0,exMin=num(s.exMin)??sy.pass;
+  let need=null,needO=null,needE=null,exFail=false;
+  if(blanks.length&&wB>0){
+    needO=(eff-known)/wB;need=needO;
+    if(exOn){
+      if(wBE>0){needE=(exMin*wE-kE)/wBE;if(needE>need)need=needE}
+      else if(kE/wE<exMin-1e-9)exFail=true;
+    }
+  }
+  const finalAt=x=>known+wB*x;
+  const okAt=x=>{const f=finalAt(x);if(f<eff-1e-9)return false;if(exOn){if(wBE>0)return (kE+wBE*x)/wE>=exMin-1e-9;return !exFail}return true};
+  return {sy,wsum,known,wB,blanks,target,eff,exOn,exMin,need,needO,needE,exFail,finalAt,okAt,kE,wE};
+}
+
+function renderLangs(){
+  $("langs").innerHTML=["en","es","ca","de"].map(l=>`<button data-l="${l}" aria-pressed="${l===S.lang}">${l.toUpperCase()}</button>`).join("");
+}
+function renderTabs(){
+  $("tabs").innerHTML=S.subs.map((s,i)=>`<button role="tab" data-s="${s.id}" aria-selected="${s.id===S.cur}">${esc(s.name||L().subj(i+1))}</button>`).join("")+`<button class="plus" id="plus" aria-label="+">+</button>`;
+}
+function renderRows(){
+  const s=sub(),l=L(),sy=SYS[s.sys];
+  $("rows").innerHTML=s.rows.map((r,i)=>`<div class="r${num(r.g)==null?" todo":""}" data-i="${i}">
+    <input class="n" data-f="n" value="${esc(r.n)}" placeholder="${esc(r.k?l[r.k]:l.part)}" aria-label="${esc(l.part)}" autocomplete="off">
+    <input class="w" data-f="w" value="${esc(r.w)}" inputmode="decimal" placeholder="${esc(sy.rel?l.wr:l.w)}" aria-label="${esc(sy.rel?l.wr:l.w)}">
+    <input class="g" data-f="g" value="${esc(r.g)}" inputmode="decimal" placeholder="?" aria-label="${esc(l.g)}">
+    <button class="ex" data-ex="${i}" aria-pressed="${!!r.ex}" ${s.exOn?"":"hidden"}>${esc(l.exam)}</button>
+    <button class="del" data-del="${i}" aria-label="${esc(l.delSub)}">×</button></div>`).join("");
+}
+function renderPanel(){
+  const s=sub(),l=L(),sy=SYS[s.sys];
+  $("sys").innerHTML=["es","ch"].map(k=>`<button data-sys="${k}" aria-pressed="${s.sys===k}">${esc(l[k])}</button>`).join("");
+  const t=num(s.target);
+  $("tchips").innerHTML=sy.targets.map(v=>`<button data-t="${v}" aria-pressed="${t===v}">${fmt(v,1)}${v===sy.pass?" · "+esc(l.pass):""}</button>`).join("");
+  $("rchips").innerHTML=sy.rounds.map(v=>`<button data-r="${v}" aria-pressed="${s.round===v}">${v?fmt(v,1):esc(l.none)}</button>`).join("");
+  if(document.activeElement!==$("target"))$("target").value=s.target;
+  if(document.activeElement!==$("exMin"))$("exMin").value=s.exMin;
+  if(document.activeElement!==$("sname"))$("sname").value=s.name;
+  $("sname").placeholder=l.subj(S.subs.indexOf(s)+1);
+  $("exOn").checked=!!s.exOn;$("exBox").hidden=!s.exOn;
+  $("delSub").hidden=S.subs.length<2;
+}
+function texts(){
+  const l=L(),s=sub(),sy=SYS[s.sys];
+  document.documentElement.lang=S.lang;
+  const map={t_grades:l.grades,t_part:l.part,t_w:sy.rel?l.wr:l.w,t_g:l.g,add:l.add,even:l.even,t_hint:l.hint,t_sys:l.sys,t_target:l.target,t_custom:l.custom,t_round:l.round,t_exr:l.exr,t_exmin:l.exmin,t_name:l.name,delSub:l.delSub,t_install:l.install,t_saved:l.saved,copyT:l.copy,sysTag:l[s.sys]};
+  for(const k in map)$(k).textContent=map[k];
+}
+
+function calc(){
+  const s=sub(),l=L(),c=compute(s),sy=c.sy;
+  const span=sy.max-sy.min,frac=x=>Math.max(0,Math.min(1,(x-sy.min)/span));
+  $("lmin").textContent=fmt(sy.min,0);$("lmax").textContent=fmt(sy.max,0);
+  // weight note
+  const wn=$("wnote");
+  if(sy.rel){wn.textContent=l.rel;wn.className="note"}
+  else{const p=Math.round(c.wsum*10)/10,bad=Math.abs(p-100)>0.05;wn.textContent=l.sum(fmt(p,1))+(bad?" — "+l.sumBad:"");wn.className="note"+(bad?" bad":"")}
+  const names=c.blanks.map(nm).join(", ");
+  const tStr=fmt(c.target,1);
+  let big="–",msg="",subT="",gv=0,small=false,share="";
+  const pills=[];
+  if(c.wsum<=0){msg=l.noW}
+  else if(!c.blanks.length||c.wB===0){
+    const tot=sy.rel?c.known:(c.wsum>0?c.known/(c.wsum/100):c.known);
+    const shown=s.round>0?rnd(tot,s.round):tot;
+    big=fmt(s.round>0?shown:tot,s.round>0&&s.round>=0.1?(s.round>=1?0:(s.round>=0.5?1:1)):2);
+    const passOk=tot>=(s.round>0?sy.pass-s.round/2:sy.pass)-1e-9&&!c.exFail;
+    msg=l.final;subT=(passOk?l.passed:l.failed)+(s.round>0?` (${fmt(tot)} → ${fmt(shown,2)})`:"");
+    gv=frac(tot);share=`${l.final}: ${big}`;
+  }else if(c.exFail){
+    big="✕";msg=l.imp;subT=`${l.eRule}: ${l.exmin} ${fmt(c.exMin,1)}`;gv=1;
+  }else if(c.need<=sy.min+1e-9){
+    big="✓";msg=l.done;subT=l.doneSub(fmt(sy.min,0));gv=0;share=l.shareDone;
+  }else if(c.need>sy.max+1e-9){
+    big=fmt(up2(c.need));msg=l.imp;subT=l.impSub(fmt(sy.max,0));gv=1;small=up2(c.need)>=100;
+  }else{
+    const v=up2(c.need);big=fmt(v);gv=frac(v);
+    msg=(c.blanks.length>1?l.needEach(names):l.needIn(names));
+    subT=l.toGet(tStr)+(s.round>0?l.roundsUp(fmt(c.eff,2),tStr):"");
+    share=l.share(big,names,tStr);
+  }
+  if(c.wsum>0&&c.blanks.length&&c.wB>0){
+    pills.push(`<span class="pill">${esc(l.soFar)} <b>${fmt(c.known)}</b></span>`);
+    if(c.exOn&&c.needE!=null&&c.needE>c.needO+1e-9&&c.need>sy.min&&c.need<=sy.max)pills.push(`<span class="pill warn">${esc(l.eRule)}: <b>${fmt(up2(c.needE))}</b> &gt; ${fmt(up2(c.needO))}</span>`);
+  }
+  $("big").textContent=big;$("big").classList.toggle("small",small||big.length>5);
+  $("msg").textContent=msg;$("sub").textContent=subT;$("pills").innerHTML=pills.join("");
+  $("arcF").setAttribute("stroke-dasharray",`${(gv*100).toFixed(2)} 100`);
+  const tf=frac(c.target);$("tick").style.transform=`rotate(${(tf*180-90).toFixed(2)}deg)`;
+  $("copy").hidden=!share;$("copy").dataset.txt=share;
+  // what-if
+  if(c.blanks.length&&c.wB>0&&c.wsum>0){
+    $("wiSec").hidden=false;
+    $("wiT").textContent=l.wiT(names);$("wiS").textContent=l.wiS;
+    const out=[];let first=true;
+    for(let x=sy.min;x<=sy.max+1e-9;x+=sy.step){
+      const f=c.finalAt(x),ok=c.okAt(x),fs=s.round>0?rnd(f,s.round):f;
+      out.push(`<div class="wr${ok?" ok":""}${ok&&first?" first":""}"><span class="s">${fmt(x,1)}</span><span class="t"><b style="width:${(frac(f)*100).toFixed(1)}%"></b></span><span class="v">${fmt(fs,s.round>0?2:2)}</span></div>`);
+      if(ok)first=false;
+    }
+    $("wi").innerHTML=out.join("");
+  }else $("wiSec").hidden=true;
+  document.querySelectorAll("#rows .r").forEach(el=>{const r=s.rows[+el.dataset.i];el.classList.toggle("todo",!!r&&num(r.g)==null)});
+  save();
+}
+function all(){renderLangs();renderTabs();texts();renderRows();renderPanel();calc()}
+
+// events
+$("langs").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(b){S.lang=b.dataset.l;all()}});
+$("tabs").addEventListener("click",e=>{
+  if(e.target.closest("#plus")){const s=sub();const n=newSub(s.sys,[{n:"",k:"ex1",w:s.sys==="ch"?1:50,g:"",ex:true},{n:"",k:"ex2",w:s.sys==="ch"?1:50,g:"",ex:true}]);S.subs.push(n);S.cur=n.id;all();$("sname").focus();return}
+  const b=e.target.closest("[data-s]");if(b){S.cur=b.dataset.s;all()}
+});
+$("rows").addEventListener("input",e=>{const t=e.target,row=t.closest(".r");if(!row||!t.dataset.f)return;sub().rows[+row.dataset.i][t.dataset.f]=t.value;calc()});
+$("rows").addEventListener("click",e=>{
+  const s=sub();
+  const x=e.target.closest("[data-ex]");if(x){const r=s.rows[+x.dataset.ex];r.ex=!r.ex;x.setAttribute("aria-pressed",r.ex);calc();return}
+  const d=e.target.closest("[data-del]");if(d){const i=+d.dataset.del,[gone]=s.rows.splice(i,1);renderRows();calc();toast(`${L().removed}: ${nm(gone)}`,()=>{s.rows.splice(i,0,gone);renderRows();calc()})}
+});
+$("add").addEventListener("click",()=>{const s=sub();s.rows.push({n:"",w:SYS[s.sys].rel?1:"",g:"",ex:true});renderRows();calc();const ins=$("rows").querySelectorAll(".r:last-child input");ins[0]&&ins[0].focus()});
+$("even").addEventListener("click",()=>{const s=sub(),n=s.rows.length;if(!n)return;const v=SYS[s.sys].rel?1:Math.round(10000/n)/100;s.rows.forEach(r=>r.w=v);if(!SYS[s.sys].rel){const diff=Math.round((100-v*n)*100)/100;s.rows[n-1].w=Math.round((v+diff)*100)/100}renderRows();calc()});
+$("sys").addEventListener("click",e=>{const b=e.target.closest("[data-sys]");if(!b)return;const s=sub(),k=b.dataset.sys;if(s.sys===k)return;
+  const old=SYS[s.sys];s.sys=k;const sy=SYS[k];s.target=sy.pass;s.exMin=sy.pass;s.round=sy.round;
+  const sum=s.rows.reduce((a,r)=>a+(num(r.w)||0),0);
+  if(!sy.rel&&old.rel&&sum>0){s.rows.forEach(r=>{r.w=Math.round((num(r.w)||0)/sum*10000)/100})}
+  s.rows.forEach(r=>{const g=num(r.g);if(g!=null&&(g<sy.min||g>sy.max))r.g=""});
+  all()});
+$("tchips").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;sub().target=+b.dataset.t;renderPanel();calc()});
+$("rchips").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;sub().round=+b.dataset.r;renderPanel();calc()});
+$("target").addEventListener("input",e=>{sub().target=e.target.value;renderPanel();calc()});
+$("exOn").addEventListener("change",e=>{sub().exOn=e.target.checked;renderPanel();renderRows();calc()});
+$("exMin").addEventListener("input",e=>{sub().exMin=e.target.value;calc()});
+$("sname").addEventListener("input",e=>{sub().name=e.target.value;renderTabs();save()});
+$("delSub").addEventListener("click",()=>{if(S.subs.length<2)return;const i=S.subs.indexOf(sub()),[gone]=S.subs.splice(i,1);S.cur=S.subs[Math.max(0,i-1)].id;all();toast(`${L().removed}: ${gone.name||L().subj(i+1)}`,()=>{S.subs.splice(i,0,gone);S.cur=gone.id;all()})});
+$("undo").addEventListener("click",()=>{if(undoFn){undoFn();undoFn=null}$("toast").classList.remove("on")});
+$("copy").addEventListener("click",async()=>{const t=$("copy").dataset.txt;try{await navigator.clipboard.writeText(t+"\n"+location.href);toast(L().copied)}catch(e){toast(L().copyFail)}});
+
+all();
+if("serviceWorker" in navigator&&location.protocol==="https:"&&/github\.io$/.test(location.hostname)){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+}
+</script>
+</body>
+</html>
