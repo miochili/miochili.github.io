@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nota · What do I need?</title>
-<meta name="claude:search" content="Nota is a weighted grade calculator for school and university, built mobile-first. Enter each exam with its weight and grade, leave the ones still to come empty, and it shows the grade you need to pass or reach a target, with a gauge, a result bar that follows you while scrolling and what-if tiles. Supports the Spanish 0–10 scale and the Swiss 1–6 scale, several subjects, an exam-average rule and rounding. Warm raspberry and blush colours, in English, Spanish, Catalan and German.">
+<meta name="claude:search" content="Nota is a weighted grade calculator for school and university, built mobile-first. Enter each exam with its weight and grade, leave the ones still to come empty, and it shows the grade you need to pass or reach a target, with a gauge, a result bar that follows you while scrolling and what-if tiles. Supports the Spanish 0–10 scale and the Swiss 1–6 scale, several subjects, an exam-average rule and rounding. Black by default with raspberry accents and an optional light raspberry-and-blush theme, in English, Spanish, Catalan and German.">
 <meta name="description" content="Find out what grade you need on your next exam. Spanish 0–10 and Swiss 1–6 grades.">
-<meta name="theme-color" content="#e23a55">
+<meta name="theme-color" content="#09090b">
+<script>try{var t=JSON.parse(localStorage.getItem('nota.v2')||'{}').theme;document.documentElement.dataset.theme=t==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff6f3,#150d11);--card:light-dark(#ffffff,#21161b);--soft:light-dark(#fbe9e5,#2c1d23);--ink:light-dark(#2a1219,#f8eef0);--mut:light-dark(#86656d,#b9a1a8);--line:light-dark(#f1dcd7,#3a2930);--rasp:light-dark(#e23a55,#ef5a79);--hero:light-dark(#e23a55,#9f2240);--tint:light-dark(#ffe1e5,#4a1d2a);--on:#fff;--sun:#ffcd4a;--shadow:0 1px 2px light-dark(rgba(120,30,50,.06),rgba(0,0,0,.3)),0 8px 24px light-dark(rgba(120,30,50,.07),rgba(0,0,0,.25))}
+:root{color-scheme:light dark;--bg:light-dark(#fff6f3,#09090b);--card:light-dark(#ffffff,#161619);--soft:light-dark(#fbe9e5,#222226);--ink:light-dark(#2a1219,#f6f3f4);--mut:light-dark(#86656d,#9c98a2);--line:light-dark(#f1dcd7,#2c2c31);--rasp:light-dark(#e23a55,#ff4d6d);--hero:light-dark(#e23a55,#121215);--tint:light-dark(#ffe1e5,#3b1520);--gfill:light-dark(#fff,#ff4d6d);--gtrack:light-dark(rgba(255,255,255,.22),rgba(255,255,255,.1));--glow:light-dark(rgba(255,255,255,.08),rgba(255,77,109,.18));--prim:light-dark(#2a1219,#ff4d6d);--dock:light-dark(#e23a55,#ff4d6d);--on:#fff;--sun:#ffcd4a;--shadow:0 1px 2px light-dark(rgba(120,30,50,.06),rgba(0,0,0,.3)),0 8px 24px light-dark(rgba(120,30,50,.07),rgba(0,0,0,.25))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -35,13 +36,15 @@ button{cursor:pointer}
 <body>
 
 <style>
-.hero{background:var(--hero);color:var(--on);padding-top:calc(12px + env(safe-area-inset-top));position:relative;overflow:hidden;border-radius:0 0 32px 32px}
-.hero::before{content:"";position:absolute;width:520px;height:520px;right:-180px;top:-220px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.hero{background:var(--hero);box-shadow:inset 0 -1px 0 var(--line);color:var(--on);padding-top:calc(12px + env(safe-area-inset-top));position:relative;overflow:hidden;border-radius:0 0 32px 32px}
+.hero::before{content:"";position:absolute;width:520px;height:520px;right:-180px;top:-220px;border-radius:50%;background:radial-gradient(closest-side,var(--glow),var(--glow) 60%,transparent);pointer-events:none}
 .hero::after{content:"";position:absolute;width:320px;height:320px;left:-140px;bottom:-200px;border-radius:50%;background:rgba(0,0,0,.08);pointer-events:none}
 .hero>*{position:relative;z-index:1}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{display:flex;align-items:center;gap:10px;font-family:Archivo,Inter,sans-serif;font-stretch:125%;font-weight:900;font-size:21px}
 .brand svg{width:34px;height:34px;flex:none}
+.tops{display:flex;gap:8px;align-items:center}
+.thm{width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}
 .lang{position:relative}
 .lang select{appearance:none;-webkit-appearance:none;border:0;background:rgba(255,255,255,.18);color:var(--on);min-height:40px;padding:0 34px 0 14px;border-radius:999px;font-weight:700;font-size:15px;cursor:pointer}
 .lang select option{color:#2a1219}
@@ -65,7 +68,7 @@ button{cursor:pointer}
 .pill{background:rgba(0,0,0,.16);border-radius:999px;padding:7px 14px;font-size:14px}
 .pill b{font-variant-numeric:tabular-nums}
 .pill.warn{background:var(--sun);color:#3a2600}
-.copy{border:0;background:#fff;color:#c92a46;min-height:40px;padding:0 16px;border-radius:999px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:7px}
+.copy{border:0;background:light-dark(#fff,#ff4d6d);color:light-dark(#c92a46,#fff);min-height:40px;padding:0 16px;border-radius:999px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:7px}
 .copy:active{transform:scale(.97)}
 @media(max-width:760px){
  .stage{grid-template-columns:1fr;text-align:center;padding:4px 0 26px;gap:2px}
@@ -81,16 +84,17 @@ button{cursor:pointer}
         <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#fff"/><path d="M13 44a19 19 0 0 1 38 0" fill="none" stroke="#fbd3da" stroke-width="7" stroke-linecap="round"/><path d="M13 44a19 19 0 0 1 29.7-15.7" fill="none" stroke="#e23a55" stroke-width="7" stroke-linecap="round"/><path d="M32 44 45 28" stroke="#2a1219" stroke-width="4.5" stroke-linecap="round"/><circle cx="32" cy="44" r="5.5" fill="#2a1219"/><circle cx="32" cy="44" r="2.2" fill="#ffcd4a"/></svg>
         Nota
       </div>
+      <div class="tops"><button class="thm" id="thm" aria-label="Theme"></button>
       <label class="lang">
         <select id="lang" aria-label="Language"><option value="en">EN</option><option value="es">ES</option><option value="ca">CA</option><option value="de">DE</option></select>
-      </label>
+      </label></div>
     </div>
     <div class="tabs" id="tabs" role="tablist"></div>
     <div class="stage">
       <div class="gauge">
         <svg viewBox="0 0 300 176" aria-hidden="true">
-          <path d="M28 158A122 122 0 0 1 272 158" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="22" stroke-linecap="round" pathLength="100"/>
-          <path id="arcF" d="M28 158A122 122 0 0 1 272 158" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+          <path d="M28 158A122 122 0 0 1 272 158" fill="none" stroke="var(--gtrack)" stroke-width="22" stroke-linecap="round" pathLength="100"/>
+          <path id="arcF" d="M28 158A122 122 0 0 1 272 158" fill="none" stroke="var(--gfill)" stroke-width="22" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
           <g id="tick"><line x1="150" y1="18" x2="150" y2="58" stroke="var(--sun)" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="11" r="6.5" fill="var(--sun)"/></g>
         </svg>
         <div class="num" id="big">–</div>
@@ -144,7 +148,7 @@ main{padding-block:22px 4px}
  .f span{display:block}
 }
 .bar2{display:flex;gap:8px;margin-top:4px}
-.btn{flex:1;min-height:48px;padding:0 18px;border:0;border-radius:14px;font-weight:700;background:var(--ink);color:var(--card)}
+.btn{flex:1;min-height:48px;padding:0 18px;border:0;border-radius:14px;font-weight:700;background:var(--prim);color:#fff}
 .btn.ghost{background:var(--soft);color:var(--ink)}
 @media(min-width:601px){.btn{flex:none}}
 .note{font-size:14px;color:var(--mut);margin:12px 2px 0}
@@ -238,7 +242,7 @@ main{padding-block:22px 4px}
 <style>
 footer{padding-block:20px calc(100px + env(safe-area-inset-bottom));font-size:14px;color:var(--mut)}
 footer p{margin:4px 0}
-.dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:8;display:flex;align-items:center;gap:12px;background:var(--hero);color:#fff;border:0;border-radius:20px;padding:10px 16px 10px 10px;box-shadow:0 10px 30px rgba(120,20,40,.35);text-align:left;transform:translateY(calc(100% + 40px));transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:560px;margin-inline:auto}
+.dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:8;display:flex;align-items:center;gap:12px;background:var(--dock);color:#fff;border:0;border-radius:20px;padding:10px 16px 10px 10px;box-shadow:0 10px 30px rgba(120,20,40,.35);text-align:left;transform:translateY(calc(100% + 40px));transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:560px;margin-inline:auto}
 .dock.on{transform:none}
 @media(min-width:901px){.dock{display:none}}
 .dock .num{font-size:28px;background:rgba(255,255,255,.16);border-radius:14px;padding:8px 10px;min-width:76px;text-align:center;font-variant-numeric:tabular-nums}
@@ -309,10 +313,13 @@ const newSub=(sys,rows)=>({id:uid(),name:"",sys,target:SYS[sys].pass,round:SYS[s
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.subs)||!S.subs.length){
-  S={lang:"en",cur:null,subs:[newSub("es",[{n:"",k:"ex1",w:42.5,g:"4.1",ex:true},{n:"",k:"ex2",w:42.5,g:"",ex:true},{n:"",k:"other",w:15,g:"7.8",ex:false}])]};
+  S={lang:"en",theme:"black",cur:null,subs:[newSub("es",[{n:"",k:"ex1",w:42.5,g:"4.1",ex:true},{n:"",k:"ex2",w:42.5,g:"",ex:true},{n:"",k:"other",w:15,g:"7.8",ex:false}])]};
 }
 if(!T[S.lang])S.lang="en";
 if(!S.subs.find(s=>s.id===S.cur))S.cur=S.subs[0].id;
+if(S.theme!=="light")S.theme="black";
+const MOON='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 13.2A8.5 8.5 0 1 1 10.8 3a6.8 6.8 0 0 0 10.2 10.2z"/></svg>',SUN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+function theme(){const d=S.theme!=="light";document.documentElement.dataset.theme=d?"dark":"light";$("thm").innerHTML=d?SUN:MOON;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#09090b":"#e23a55"}
 const sub=()=>S.subs.find(s=>s.id===S.cur);
 const L=()=>T[S.lang];
 const fmt=(x,d=2)=>{const r=Math.round(x*10**d)/10**d;return r.toLocaleString(LOC[S.lang],{maximumFractionDigits:d})};
@@ -444,9 +451,10 @@ function calc(){
   document.querySelectorAll("#rows .r").forEach(el=>{const r=s.rows[+el.dataset.i];el.classList.toggle("todo",!!r&&num(r.g)==null)});
   save();
 }
-function all(){renderTabs();texts();renderRows();renderPanel();calc()}
+function all(){theme();renderTabs();texts();renderRows();renderPanel();calc()}
 
 // events
+$("thm").addEventListener("click",()=>{S.theme=S.theme==="light"?"black":"light";theme();save()});
 $("lang").addEventListener("change",e=>{S.lang=e.target.value;all()});
 $("tabs").addEventListener("click",e=>{
   if(e.target.closest("#plus")){const s=sub();const n=newSub(s.sys,[{n:"",k:"ex1",w:s.sys==="ch"?1:50,g:"",ex:true},{n:"",k:"ex2",w:s.sys==="ch"?1:50,g:"",ex:true}]);S.subs.push(n);S.cur=n.id;all();$("panel").open=true;$("sname").focus();return}
